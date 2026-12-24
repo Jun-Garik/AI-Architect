@@ -1,0 +1,24 @@
+{
+  "engine": "PostgreSQL 17.5 on aarch64-unknown-linux-gnu, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.74 (1092ec30a3fb1d46b1782ff1b4db5094d3d06ae5), 32-bit",
+  "checks": [
+    {
+      "sent": 94588,
+      "duplicate_ids": 0,
+      "missing_sent_at": 0,
+      "missing_reference": 0,
+      "sent_before_registration": 0,
+      "opened_before_send": 0,
+      "missing_opened_at": 60170,
+      "min_time_to_open": "00:02:00",
+      "max_time_to_open": "23:59:00"
+    },
+    {
+      "rows": 94588,
+      "users": 9852,
+      "opened": 34418,
+      "open_rate_pct": "36.39",
+      "rows_with_null": 0,
+      "invalid_values": 0
+    }
+  ]
+}
