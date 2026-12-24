@@ -1,0 +1,15 @@
+[global]
+developmentMode = false
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#096859"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#EFF6F4"
+textColor = "#162F35"
+
+[server]
+maxUploadSize = 10

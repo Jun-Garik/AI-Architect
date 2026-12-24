@@ -1,0 +1,13 @@
+*
+!app.py
+!analysis.py
+!model.py
+!model.json
+!requirements.txt
+!example.csv
+!.streamlit/
+!.streamlit/config.toml
+!data/
+data/*
+!data/demo.csv.gz
+!data/comparison.csv.gz
