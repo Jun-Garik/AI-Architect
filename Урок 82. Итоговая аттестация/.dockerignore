@@ -11,3 +11,7 @@
 data/*
 !data/demo.csv.gz
 !data/comparison.csv.gz
+!results.py
+!Эксперимент/
+Эксперимент/*
+!Эксперимент/periods.csv

@@ -29,6 +29,8 @@ def read_queue(file):
             raise ValueError(f'Проверьте поле {field}. Нужны неотрицательные числа.')
         if field not in ['days_since_open', 'past_rate'] and (data[field] % 1 != 0).any():
             raise ValueError(f'В поле {field} нужны целые числа.')
+    if (data.sessions_30d > 2**53 - 1).any():
+        raise ValueError('Слишком большое число сессий за месяц.')
     if (data.send_hour_msk > 23).any() or (data.past_rate > 1).any() or (data.opens_30d > data.opens).any():
         raise ValueError('Проверьте час, долю открытий и число открытий за месяц.')
     return data[FIELDS].copy()
@@ -36,10 +38,11 @@ def read_queue(file):
 
 def rank(data):
     params = json.loads((ROOT / 'model.json').read_text(encoding='utf-8'))
-    x = features(data)
-    if set(x) - set(params['columns']):
+    types = [c.removeprefix('notification_type_') for c in params['columns']
+             if c.startswith('notification_type_')]
+    if not data.notification_type.isin(types).all():
         raise ValueError('Неизвестный тип уведомления. Сверьтесь с примером CSV.')
-    x = x.reindex(columns=params['columns'], fill_value=0).to_numpy()
+    x = features(data).reindex(columns=params['columns'], fill_value=0).to_numpy()
     # Те же средние и стандартные отклонения, что при обучении.
     z = (x - params['mean']) / params['scale']
     logit = z @ params['weights'] + params['intercept']

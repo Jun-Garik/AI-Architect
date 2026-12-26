@@ -35,20 +35,24 @@ def show_history(data):
                'Высота столбца показывает, какую долю текущих уведомлений открыли.')
 
 
-def compare_models(data, limit):
+def method_scores(data):
     scores = pd.read_csv(ROOT / 'data/comparison.csv.gz').set_index('row_id')
     rows = data.set_index('row_id')
     if not scores.index.equals(rows.index):
         raise ValueError('Списки уведомлений различаются. Повторите обучение.')
-    methods = {
+    return {
         'По сессиям': rows.sessions_30d,
         'Регрессия без истории': scores.logistic_base,
         'Бустинг без истории': scores.boost_base,
         'Бустинг с историей': scores.boost_history,
         'Регрессия с историей': rows.probability
     }
+
+
+def compare_models(data, limit):
+    rows = data.set_index("row_id")
     results = []
-    for name, score in methods.items():
+    for name, score in method_scores(data).items():
         chosen = score.nlargest(limit).index
         count = int(rows.loc[chosen, 'opened'].sum())
         results.append([name, number(count), percent(count / limit)])
@@ -94,10 +98,10 @@ def show_days(data, share):
                'задним числом. Признаки взяты на момент отправки.')
 
 
-def show_one(ranked, limit, demo, names):
+def show_one(ranked, limit, demo, names, source='demo'):
     first = '72972' if demo else str(ranked.iloc[0].row_id)
     value = st.text_input('Номер уведомления из столбца «№»', first,
-                          key='demo_id' if demo else 'csv_id').strip()
+                          key=f'row_{source}').strip()
     selected = ranked[ranked.row_id.astype(str) == value]
     if selected.empty:
         st.write('Такого номера в списке нет. Введите номер из таблицы и нажмите Enter.')
@@ -122,7 +126,7 @@ def show_one(ranked, limit, demo, names):
     st.write(f'По сессиям - {position(row.session_rank)}. По модели - {position(row.model_rank)}.')
     st.caption('Попробуйте изменить только число сессий. Остальные признаки останутся прежними.')
     sessions = st.slider('Сессий за 30 дней', 0, max(25, int(row.sessions_30d)),
-                         int(row.sessions_30d), key=f'{demo}_{value}')
+                         int(row.sessions_30d), key=f'sessions_{source}_{value}')
     trial = selected.assign(sessions_30d=sessions)
     score = rank(trial).probability.iloc[0]
     st.write(f'Прогноз в примере: **{percent(score)}**. Очередь рассчитана по исходным данным.')
